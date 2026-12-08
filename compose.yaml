@@ -4,6 +4,19 @@ networks:
   fitc-lucky-receipt-network:
 
 services:
+  migrate:
+    build: .
+    env_file: ./.env
+    environment:
+      DJANGO_POSTGRES_HOSTNAME: postgres
+      DJANGO_POSTGRES_PORT: 5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: python manage.py migrate --noinput
+    networks:
+      - fitc-lucky-receipt-network
+
   postgres:
     image: postgres:17.0-alpine
     container_name: fitc-lucky-receipt-postgres

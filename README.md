@@ -40,6 +40,8 @@ poetry run ruff format --check .
 poetry run ruff format .
 ```
 
+Миграции в Docker: `docker compose run --rm migrate`.
+
 ## Запуск
 
 ## Работа с AI
