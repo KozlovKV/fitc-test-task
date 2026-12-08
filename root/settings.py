@@ -143,7 +143,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LOGIN_REDIRECT_URL = 'receipts:list'
+LOGOUT_REDIRECT_URL = 'login'
+
+LANGUAGE_CODE = 'ru'
 
 TIME_ZONE = 'UTC'
 
