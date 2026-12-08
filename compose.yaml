@@ -1,0 +1,32 @@
+name: fitc-lucky-bill
+
+networks:
+  fitc-lucky-bill-network:
+
+services:
+  postgres:
+    image: postgres:17.0-alpine
+    container_name: fitc-lucky-bill-postgres
+    env_file: ./.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - fitc-lucky-bill-pgdata-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+      interval: 3s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+    restart: always
+    networks:
+      - fitc-lucky-bill-network
+
+volumes:
+  fitc-lucky-bill-pgdata-volume:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: $POSTGRES_VOLUME_PATH
+
