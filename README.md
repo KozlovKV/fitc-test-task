@@ -23,6 +23,20 @@ poetry run python manage.py makemigrations
 poetry run python manage.py migrate
 ```
 
+Линтер
+```bash
+poetry run ruff check .
+# Если нашлись ошибки, можно попытаться исправить автоматически
+poetry run ruff check --fix .
+```
+
+Форматирование:
+```bash
+poetry run ruff format --check .
+# Если нашлись ошибки
+poetry run ruff format .
+```
+
 ## Запуск
 
 ## Работа с AI
