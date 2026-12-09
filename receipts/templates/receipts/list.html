@@ -7,10 +7,10 @@
 <div class="hidden rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:grid md:grid-cols-5 md:gap-4"><span>Дата покупки</span><span>Статус</span><span>Сумма чека</span><span>Дата регистрации</span><span>Информация</span></div>
 {% for receipt in page.results %}
 <dl class="receipt-row">
-<div><dt>Дата покупки</dt><dd>{{ receipt.local_purchase|date:"d.m.Y H:i" }}</dd></div>
+<div><dt>Дата покупки</dt><dd>{{ receipt.local_purchase }}</dd></div>
 <div><dt>Статус</dt><dd><span class="badge {{ receipt.status }}">{{ receipt.status_label }}</span></dd></div>
 <div><dt>Сумма чека</dt><dd>{{ receipt.amount|floatformat:2 }} ₽</dd></div>
-<div><dt>Дата регистрации (МСК)</dt><dd>{{ receipt.registered_at|date:"d.m.Y H:i" }} МСК</dd></div>
+<div><dt>Дата регистрации (МСК)</dt><dd>{{ receipt.registered_msk }} МСК</dd></div>
 <div><dt>Информация</dt><dd>{% if receipt.status == 'rejected' %}{{ receipt.rejection_reason }}{% elif receipt.status == 'won' %}Поздравляем, ваш чек выиграл!{% elif receipt.status == 'pending' %}Чек на проверке{% else %}Чек принят{% endif %}</dd></div>
 </dl>{% endfor %}
 <nav aria-label="Страницы" class="my-5 flex justify-center items-center gap-4 text-sm">{% if page.previous %}<a href="?page={{ page.previous }}">← Назад</a>{% endif %}<span>{{ page.number }} / {{ page.pages }}</span>{% if page.next %}<a href="?page={{ page.next }}">Далее →</a>{% endif %}</nav>

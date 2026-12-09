@@ -12,8 +12,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from enum import StrEnum
 from pathlib import Path
+from typing import Self
+from zoneinfo import ZoneInfo
 
-from pydantic import Field, SecretStr
+from pydantic import Field, NaiveDatetime, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,6 +42,14 @@ class EnvSettings(BaseSettings):
     postgres_db: str
     postgres_user: str
     postgres_password: SecretStr
+    promo_start: NaiveDatetime
+    promo_end: NaiveDatetime
+
+    @model_validator(mode='after')
+    def check_period(self) -> Self:
+        if self.promo_start >= self.promo_end:
+            raise ValueError('PROMO_END должен быть позже PROMO_START.')
+        return self
 
     @property
     def is_debug(self):
@@ -50,6 +60,8 @@ class EnvSettings(BaseSettings):
 
 
 env = EnvSettings()
+PROMO_START = env.promo_start.replace(tzinfo=ZoneInfo('Europe/Moscow'))
+PROMO_END = env.promo_end.replace(tzinfo=ZoneInfo('Europe/Moscow'))
 
 
 # Quick-start development settings - unsuitable for production

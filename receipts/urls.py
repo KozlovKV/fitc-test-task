@@ -4,6 +4,6 @@ from . import views
 
 app_name = 'receipts'
 urlpatterns = [
-    path('', views.receipt_list, name='list'),
-    path('new/', views.register_receipt, name='new'),
+    path('', views.ReceiptListView.as_view(), name='list'),
+    path('new/', views.ReceiptCreateView.as_view(), name='new'),
 ]
