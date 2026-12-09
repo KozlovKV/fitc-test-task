@@ -1,1 +1,21 @@
-<h1>Регистрация чека</h1>
+{% extends 'receipts/base.html' %}
+{% block title %}Регистрация чека{% endblock %}
+{% block content %}
+<section class="panel mx-auto max-w-md">
+<div id="entry">
+<div class="flex justify-between gap-3"><h1 class="title">Регистрация чека</h1><a aria-label="В кабинет" href="{% url 'receipts:list' %}">✕</a></div>
+<p class="muted mt-2">Введите данные с чека</p>
+<p class="muted my-3">{{ period }}</p>
+<form method="post" id="receipt-form" class="space-y-3">{% csrf_token %}
+<label class="field">ФН<input name="fn" inputmode="numeric" pattern="[0-9]+" maxlength="32" placeholder="Введите ФН" required aria-describedby="error-fn"><small class="error" id="error-fn"></small></label>
+<label class="field">Номер чека (ФД)<input name="fd" inputmode="numeric" pattern="[0-9]+" maxlength="32" placeholder="Введите номер чека" required aria-describedby="error-fd"><small class="error" id="error-fd"></small></label>
+<label class="field">ФП<input name="fp" inputmode="numeric" pattern="[0-9]+" maxlength="32" placeholder="Введите ФП" required aria-describedby="error-fp"><small class="error" id="error-fp"></small></label>
+<label class="field">Дата покупки<input name="purchased_at" type="datetime-local" required aria-describedby="error-purchased_at"><small class="error" id="error-purchased_at"></small></label>
+<label class="field">Часовой пояс покупки<select name="purchase_timezone" aria-describedby="error-purchase_timezone" required>{% for zone in zones %}<option{% if zone == 'Europe/Moscow' %} selected{% endif %}>{{ zone }}</option>{% endfor %}</select><small class="error" id="error-purchase_timezone"></small></label>
+<label class="field">Сумма, ₽<input name="amount" type="number" step="0.01" min="1000" max="9999999999.99" placeholder="0,00" required aria-describedby="error-amount"><small class="error" id="error-amount"></small></label>
+<p id="form-error" class="error" role="alert"></p>
+<button class="primary mt-3 w-full" type="submit">Загрузить</button>
+</form></div>
+<div id="success" hidden class="py-6 text-center" role="status" tabindex="-1"><span class="text-4xl text-green-600" aria-hidden="true">✓</span><h2 class="title mt-3">Ваш чек загружен</h2><p class="muted mt-2 mb-6">Чек отправлен на проверку.</p><a class="primary" href="{% url 'receipts:list' %}">В личный кабинет</a></div>
+</section>
+{% endblock %}

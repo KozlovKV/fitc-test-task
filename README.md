@@ -11,6 +11,8 @@
 Регистрация пользователя — `/accounts/register/`, кабинет — `/receipts/`, форма чека — `/receipts/new/`.
 
 ## Разработка
+Стили: `npm ci`, затем `npm run css:watch`. Разовая сборка: `npm run css:build`.
+
 Установить зависимости:
 ```bash
 poetry install
