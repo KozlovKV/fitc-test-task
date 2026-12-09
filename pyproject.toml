@@ -11,7 +11,9 @@ dependencies = [
     "psycopg (>=3.3.10,<4.0.0)",
     "psycopg[binary] (>=3.3.10,<4.0.0)",
     "pydantic (>=2.14.4,<3.0.0)",
-    "pydantic-settings (>=2.16.4,<3.0.0)"
+    "pydantic-settings (>=2.16.4,<3.0.0)",
+    "gunicorn (>=27.0.1,<28.0.0)",
+    "whitenoise (>=6.12.0,<7.0.0)"
 ]
 
 [dependency-groups]

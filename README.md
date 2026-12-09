@@ -62,6 +62,14 @@ docker compose run --rm tests ruff format --check .
 
 ## Запуск
 
+1. Скопируй `.env.example` в `.env`. Заполни `DJANGO_SECRET_KEY` (от 32 символов) и `POSTGRES_PASSWORD`. Для генерации каждого значения можно использовать `python -c "import secrets; print(secrets.token_hex(32))"`.
+2. Создай каталог для данных PostgreSQL. Укажи его абсолютный путь в `POSTGRES_VOLUME_PATH`. Для Docker Desktop на Windows путь к `C:\data\receipts` в Linux VM обычно выглядит как `/run/desktop/mnt/host/c/data/receipts`.
+3. Укажи период акции по Москве в формате `YYYY-MM-DDTHH:MM`. Для своего домена добавь его в `DJANGO_ALLOWED_HOSTS`.
+4. Выполни `docker compose up --build -d` и открой [кабинет](http://localhost:8000/). Compose дождётся миграций, соберёт статику и запустит Gunicorn с `DEBUG=False`.
+
+Для первого входа в [админку](http://localhost:8000/admin/) выполни `docker compose exec web python manage.py createsuperuser`. Для модератора создай обычного активного пользователя, включи «Статус персонала» и выдай права просмотра и изменения чеков.
+
+
 ## Работа с AI
 `AGENTS.md` описывает правила работы агентов с репозиторием
 

@@ -37,6 +37,7 @@ class EnvSettings(BaseSettings):
 
     django_secret_key: SecretStr = Field(min_length=32)
     django_mode: ModeEnum = ModeEnum.DEV
+    django_allowed_hosts: str = 'localhost,127.0.0.1,[::1]'
     django_postgres_hostname: str
     django_postgres_port: int = Field(ge=1, le=65535)
     postgres_db: str
@@ -73,7 +74,9 @@ SECRET_KEY = env.django_secret_key.get_secret_value()
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.is_debug
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip() for host in env.django_allowed_hosts.split(',') if host.strip()
+]
 
 
 # Application definition
@@ -170,7 +173,16 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+if not env.is_debug:
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        },
+    }
 
 
 # Email
