@@ -1,21 +1,89 @@
 {% extends 'receipts/base.html' %}
-{% block title %}История чеков{% endblock %}
+{% block title %}
+  История чеков
+{% endblock %}
 {% block content %}
-<section class="panel">
-<header class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="title">История чеков</h1><span class="rounded-lg bg-slate-50 px-3 py-2 text-sm">Чеков внесено: <strong class="text-accent">{{ page.count|default:0 }}</strong></span></header>
-{% if page.results %}
-<div class="hidden rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:grid md:grid-cols-5 md:gap-4"><span>Дата покупки</span><span>Статус</span><span>Сумма чека</span><span>Дата регистрации</span><span>Информация</span></div>
-{% for receipt in page.results %}
-<dl class="receipt-row">
-<div><dt>Дата покупки</dt><dd>{{ receipt.local_purchase }}</dd></div>
-<div><dt>Статус</dt><dd><span class="badge {{ receipt.status }}">{{ receipt.status_label }}</span></dd></div>
-<div><dt>Сумма чека</dt><dd>{{ receipt.amount|floatformat:2 }} ₽</dd></div>
-<div><dt>Дата регистрации (МСК)</dt><dd>{{ receipt.registered_msk }} МСК</dd></div>
-<div><dt>Информация</dt><dd>{% if receipt.status == 'rejected' %}{{ receipt.rejection_reason }}{% elif receipt.status == 'won' %}Поздравляем, ваш чек выиграл!{% elif receipt.status == 'pending' %}Чек на проверке{% else %}Чек принят{% endif %}</dd></div>
-</dl>{% endfor %}
-<nav aria-label="Страницы" class="my-5 flex justify-center items-center gap-4 text-sm">{% if page.previous %}<a href="?page={{ page.previous }}">← Назад</a>{% endif %}<span>{{ page.number }} / {{ page.pages }}</span>{% if page.next %}<a href="?page={{ page.next }}">Далее →</a>{% endif %}</nav>
-<div class="flex justify-end"><a class="primary" href="{% url 'receipts:new' %}">Зарегистрировать чек</a></div>
-{% else %}
-<div class="mx-auto max-w-sm py-12 text-center sm:py-20"><div aria-hidden="true" class="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-indigo-50 text-4xl text-accent">▤</div>
-<h2 class="text-xl font-semibold">Здесь будет история чеков</h2><p class="muted mb-5 mt-2">Вы не добавили ещё ни одного чека</p><a class="primary" href="{% url 'receipts:new' %}">Зарегистрировать чек</a></div>
-{% endif %}</section>{% endblock %}
+  <section class="panel">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="title">История чеков</h1>
+      <span class="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+        Чеков внесено:
+        <strong class="text-accent">{{ page.count|default:0 }}</strong>
+      </span>
+    </header>
+    {% if page.results %}
+      <div class="hidden rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:grid md:grid-cols-5 md:gap-4">
+        <span>Дата покупки</span>
+        <span>Статус</span>
+        <span>Сумма чека</span>
+        <span>Дата регистрации</span>
+        <span>Информация</span>
+      </div>
+      {% for receipt in page.results %}
+        <dl class="receipt-row">
+          <div>
+            <dt>Дата покупки</dt>
+            <dd>{{ receipt.local_purchase }}</dd>
+          </div>
+          <div>
+            <dt>Статус</dt>
+            <dd>
+              <span class="badge {{ receipt.status }}">
+                {{ receipt.status_label }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Сумма чека</dt>
+            <dd>{{ receipt.amount|floatformat:2 }} ₽</dd>
+          </div>
+          <div>
+            <dt>Дата регистрации (МСК)</dt>
+            <dd>{{ receipt.registered_msk }} МСК</dd>
+          </div>
+          <div>
+            <dt>Информация</dt>
+            <dd>
+              {% if receipt.status == 'rejected' %}
+                {{ receipt.rejection_reason }}
+              {% elif receipt.status == 'won' %}
+                Поздравляем, ваш чек выиграл!
+              {% elif receipt.status == 'pending' %}
+                Чек на проверке
+              {% else %}
+                Чек принят
+              {% endif %}
+            </dd>
+          </div>
+        </dl>
+      {% endfor %}
+      <nav aria-label="Страницы" class="my-5 flex justify-center items-center gap-4 text-sm">
+        {% if page.previous %}
+          <a href="?page={{ page.previous }}">← Назад</a>
+        {% endif %}
+        <span>{{ page.number }} / {{ page.pages }}</span>
+        {% if page.next %}
+          <a href="?page={{ page.next }}">Далее →</a>
+        {% endif %}
+      </nav>
+      <div class="flex justify-end">
+        <a class="primary" href="{% url 'receipts:new' %}">
+          Зарегистрировать чек
+        </a>
+      </div>
+    {% else %}
+      <div class="mx-auto max-w-sm py-12 text-center sm:py-20">
+        <div aria-hidden="true" class="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-indigo-50 text-4xl text-accent">▤</div>
+        <h2 class="text-xl font-semibold">
+          Здесь будет история чеков
+        </h2>
+        <p class="muted mb-5 mt-2">
+          Вы не добавили ещё ни одного чека
+        </p>
+        <a class="primary" href="{% url 'receipts:new' %}">
+          Зарегистрировать чек
+        </a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

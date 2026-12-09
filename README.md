@@ -16,6 +16,9 @@
 
 Сценарии регистрации и чтения используют Pydantic DTO. HTML-кабинет и JSON API получают данные через один сервис, который ограничивает выборку владельцем.
 
+### Стилизация
+Для стилизации был взять TailwindCSS через утилиуту `@tailwindcss/cli`, которая анализирует классы из `./frontend/style.css` и html-шаблонов, а далее на их основе собирает статичный CSS-файл в `./receipts/static/app.css`
+
 ## API
 `GET /api/receipts/?page=1` — чеки текущего пользователя, по 10 на странице. Вход по сессии Django. Контракт OpenAPI 3.1 — `/openapi.json`.
 
@@ -65,13 +68,21 @@ docker compose run --rm tests ruff format --check .
 GitHub Actions запускает Ruff и Django-тесты на PostgreSQL при push и pull request, проверяет наличие миграций для изменений моделей.
 
 ## Запуск
+1. Скопировать `.env.example` в `.env`
+   1. Сгенерировать надёжные ключи для `DJANGO_SECRET_KEY` (от 32 символов) и `POSTGRES_PASSWORD` можно через `python -c "import secrets; print(secrets.token_hex(32))"` либо `openssl rand --base64 32`
+2. Создать каталог для данных PostgreSQL, указать абсолютный путь в `POSTGRES_VOLUME_PATH`
+3. Укажи период акции по Москве в формате `YYYY-MM-DDTHH:MM`
+4. Добавить свой домен (если есть) в `DJANGO_ALLOWED_HOSTS`
+5. Выполнить `docker compose up --build -d` - compose дождётся миграций, соберёт статику и запустит Gunicorn с `DEBUG=False`.
 
-1. Скопируй `.env.example` в `.env`. Заполни `DJANGO_SECRET_KEY` (от 32 символов) и `POSTGRES_PASSWORD`. Для генерации каждого значения можно использовать `python -c "import secrets; print(secrets.token_hex(32))"`.
-2. Создай каталог для данных PostgreSQL. Укажи его абсолютный путь в `POSTGRES_VOLUME_PATH`. Для Docker Desktop на Windows путь к `C:\data\receipts` в Linux VM обычно выглядит как `/run/desktop/mnt/host/c/data/receipts`.
-3. Укажи период акции по Москве в формате `YYYY-MM-DDTHH:MM`. Для своего домена добавь его в `DJANGO_ALLOWED_HOSTS`.
-4. Выполни `docker compose up --build -d` и открой [кабинет](http://localhost:8000/). Compose дождётся миграций, соберёт статику и запустит Gunicorn с `DEBUG=False`.
+Сайт доступен по адресу [`http://localhost:8000/`](http://localhost:8000/)
 
-Для первого входа в [админку](http://localhost:8000/admin/) выполни `docker compose exec web python manage.py createsuperuser`. Для модератора создай обычного активного пользователя, включи «Статус персонала» и выдай права просмотра и изменения чеков.
+### Админка
+Админка доступна по адресу [`http://localhost:8000/admin/`](http://localhost:8000/admin/)
+
+Для создания админа надо выполнить `docker compose exec web python manage.py createsuperuser` 
+
+Для модератора надо создать обычного активного пользователя со "Статусом персонала" (флаг `staff`) и и выдать права просмотра и изменения чеков
 
 ## Объём
 Готовы регистрация чека, кабинет, модерация и API. Дополнительно реализованы выбор часового пояса, статус победителя, OpenAPI, тесты и CI. QR-ввод, фото, автообновление статусов и CSV оставлены за рамками этой версии.

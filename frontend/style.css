@@ -1,31 +1,82 @@
 @import "tailwindcss" source(none);
 @source "../receipts/templates";
 @source "../receipts/static/receipts/*.js";
-@theme { --color-ink: #192238; --color-accent: #5146de; }
+@theme { 
+  --color-ink: #192238; 
+  --color-accent: #5146de;
+}
 @layer base {
-  body { @apply bg-[#f4f6fa] text-ink antialiased; font-family: Inter, system-ui, sans-serif; }
-  a, button { cursor: pointer; }
-  :focus-visible { outline: 3px solid #8781f5; outline-offset: 3px; }
-  [hidden] { display: none !important; }
+  body { 
+    @apply bg-[#f4f6fa] text-ink antialiased; 
+    font-family: Inter, system-ui, sans-serif; 
+  }
+  a, button { 
+    cursor: pointer; 
+  }
+  :focus-visible { 
+    outline: 3px solid #8781f5; 
+    outline-offset: 3px; 
+  }
+  [hidden] { 
+    display: none !important; 
+  }
 }
 @layer components {
-  .masthead { @apply bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 md:px-12; }
-  .brand { @apply inline-flex items-center gap-2 font-bold tracking-tight; }
-  .mark { @apply grid place-items-center rounded-lg bg-accent text-white w-9 h-9; }
-  .panel { @apply rounded-3xl bg-white p-5 sm:p-8; }
-  .title { @apply text-2xl font-semibold tracking-tight; }
-  .muted { @apply text-sm text-slate-600; }
-  .primary { @apply inline-flex items-center justify-center rounded-lg bg-accent px-5 py-3 text-white font-semibold hover:bg-indigo-700; }
-  .field { @apply block text-sm font-medium; }
-  .field input, .field select { @apply mt-1 block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base font-normal; }
-  .field [aria-invalid=true] { @apply border-red-600; }
-  .error { @apply block text-red-700 text-sm mt-1; }
-  .badge { @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold; }
-  .badge.pending { @apply bg-amber-100 text-amber-800; }
-  .badge.accepted { @apply bg-green-100 text-green-800; }
-  .badge.rejected { @apply bg-red-100 text-red-700; }
-  .badge.won { @apply bg-accent text-white; }
-  .receipt-row { @apply grid gap-2 p-4 even:bg-slate-50 rounded-xl md:grid-cols-5 md:items-center md:gap-4; overflow-wrap:anywhere; }
-  .receipt-row dt { @apply text-xs text-slate-500 md:sr-only; }
-  .receipt-row dd { @apply text-sm; }
+  .masthead { 
+    @apply bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 md:px-12; 
+  }
+  .brand { 
+    @apply inline-flex items-center gap-2 font-bold tracking-tight; 
+  }
+  .mark { 
+    @apply grid place-items-center rounded-lg bg-accent text-white w-9 h-9; 
+  }
+  .panel { 
+    @apply rounded-3xl bg-white p-5 sm:p-8; 
+  }
+  .title { 
+    @apply text-2xl font-semibold tracking-tight; 
+  }
+  .muted { 
+    @apply text-sm text-slate-600; 
+  }
+  .primary { 
+    @apply inline-flex items-center justify-center rounded-lg bg-accent px-5 py-3 text-white font-semibold hover:bg-indigo-700; 
+  }
+  .field { 
+    @apply block text-sm font-medium; 
+  }
+  .field input, .field select { 
+    @apply mt-1 block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base font-normal; 
+  }
+  .field [aria-invalid=true] { 
+    @apply border-red-600; 
+  }
+  .error { 
+    @apply block text-red-700 text-sm mt-1; 
+  }
+  .badge { 
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold; 
+  }
+  .badge.pending { 
+    @apply bg-amber-100 text-amber-800; 
+  }
+  .badge.accepted { 
+    @apply bg-green-100 text-green-800; 
+  }
+  .badge.rejected { 
+    @apply bg-red-100 text-red-700; 
+  }
+  .badge.won { 
+    @apply bg-accent text-white; 
+  }
+  .receipt-row { 
+    @apply grid gap-2 p-4 even:bg-slate-50 rounded-xl md:grid-cols-5 md:items-center md:gap-4; overflow-wrap:anywhere; 
+  }
+  .receipt-row dt { 
+    @apply text-xs text-slate-500 md:sr-only; 
+  }
+  .receipt-row dd { 
+    @apply text-sm; 
+  }
 }
