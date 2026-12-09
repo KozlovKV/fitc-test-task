@@ -1,0 +1,41 @@
+name: Checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, tests]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare disposable environment
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/receipt-pg"
+          sed -e "s|^POSTGRES_VOLUME_PATH=.*|POSTGRES_VOLUME_PATH=$RUNNER_TEMP/receipt-pg|" \
+              -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
+              -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$(openssl rand -hex 32)|" \
+              .env.example > .env
+          docker compose build tests
+
+      - name: Lint and formatting
+        if: matrix.check == 'lint'
+        run: |
+          docker compose run --rm --no-deps tests ruff check .
+          docker compose run --rm --no-deps tests ruff format --check .
+
+      - name: Database migrations and Django tests
+        if: matrix.check == 'tests'
+        run: |
+          docker compose run --rm tests python manage.py makemigrations --check --dry-run
+          docker compose run --rm tests python manage.py check
+          docker compose run --rm tests
