@@ -3,19 +3,30 @@ name: fitc-lucky-receipt
 networks:
   fitc-lucky-receipt-network:
 
+x-django: &django
+  env_file: ./.env
+  environment:
+    DJANGO_POSTGRES_HOSTNAME: postgres
+    DJANGO_POSTGRES_PORT: 5432
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - fitc-lucky-receipt-network
+
 services:
+  tests:
+    <<: *django
+    profiles: [checks]
+    build:
+      context: .
+      target: tests
+    command: python manage.py test --noinput
+
   migrate:
+    <<: *django
     build: .
-    env_file: ./.env
-    environment:
-      DJANGO_POSTGRES_HOSTNAME: postgres
-      DJANGO_POSTGRES_PORT: 5432
-    depends_on:
-      postgres:
-        condition: service_healthy
     command: python manage.py migrate --noinput
-    networks:
-      - fitc-lucky-receipt-network
 
   postgres:
     image: postgres:17.0-alpine

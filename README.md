@@ -53,6 +53,13 @@ poetry run ruff format .
 
 Миграции в Docker: `docker compose run --rm migrate`.
 
+Проверки в Docker:
+```bash
+docker compose run --build --rm tests
+docker compose run --rm tests ruff check .
+docker compose run --rm tests ruff format --check .
+```
+
 ## Запуск
 
 ## Работа с AI
