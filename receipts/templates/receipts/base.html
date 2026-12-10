@@ -12,9 +12,9 @@
     <link rel="stylesheet" href="{% static 'receipts/app.css' %}">
   </head>
   <body>
-    <header class="masthead">
-      <a class="brand" href="{% url 'receipts:list' %}">
-        <span class="mark" aria-hidden="true">Ч</span>
+    <header class="flex flex-wrap items-center justify-between gap-4 bg-white px-5 py-4 md:px-12">
+      <a class="inline-flex items-center gap-2 font-bold tracking-tight" href="{% url 'receipts:list' %}">
+        <span class="grid size-9 place-items-center rounded-lg bg-accent text-on-accent" aria-hidden="true">Ч</span>
         Чек на удачу
       </a>
       <nav aria-label="Основное меню" class="flex flex-wrap items-center gap-3 text-sm">
