@@ -21,6 +21,11 @@
         Личный кабинет
       </a>
       <div class="flex items-center gap-3 text-sm">
+        {% if user.is_staff %}
+          {% if perms.receipts.view_receipt or perms.receipts.change_receipt %}
+            <a class="text-accent" href="{% url 'admin:receipts_receipt_changelist' %}">Модерация</a>
+          {% endif %}
+        {% endif %}
         <strong class="break-all">
           {{ user.get_full_name|default:user.username }}
         </strong>

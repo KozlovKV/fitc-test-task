@@ -4,7 +4,8 @@ from threading import Barrier
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import connections
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
@@ -72,14 +73,24 @@ class WorkflowTests(TestCase):
         receipt = Receipt.objects.get()
         url = reverse('admin:receipts_receipt_change', args=[receipt.pk])
         self.assertEqual(self.client.get(url).status_code, 302)
-        moderator = get_user_model().objects.create_user('moderator', is_staff=True)
-        moderator.user_permissions.add(
-            *Permission.objects.filter(
-                content_type__app_label='receipts',
-                codename__in=['view_receipt', 'change_receipt'],
-            )
+        moderator = get_user_model().objects.create_user('moderator')
+        for _ in range(2):
+            call_command('grant_receipt_moderator', moderator.username)
+        moderator.refresh_from_db()
+        self.assertTrue(moderator.is_staff)
+        self.assertEqual(
+            moderator.get_all_permissions(),
+            {
+                'receipts.view_receipt',
+                'receipts.change_receipt',
+            },
         )
+        cabinet = reverse('receipts:list')
+        moderation = reverse('admin:receipts_receipt_changelist')
+        self.assertNotContains(self.client.get(cabinet), moderation)
         self.client.force_login(moderator)
+        self.assertContains(self.client.get(cabinet), moderation)
+        self.assertEqual(self.client.get(moderation).status_code, 200)
         self.assertContains(
             self.client.post(url, {'status': 'rejected', 'rejection_reason': ' '}),
             'Укажите причину',
@@ -94,6 +105,13 @@ class WorkflowTests(TestCase):
         self.assertEqual(receipt.status, 'won')
         self.client.force_login(self.buyer)
         self.assertContains(self.client.get(reverse('receipts:list')), 'Вы выиграли')
+
+    def test_inactive_moderator(self):
+        user = get_user_model().objects.create_user('inactive', is_active=False)
+        with self.assertRaises(CommandError):
+            call_command('grant_receipt_moderator', user.username)
+        user.refresh_from_db()
+        self.assertFalse(user.is_staff)
 
 
 @PERIOD
