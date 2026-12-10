@@ -83,12 +83,12 @@ GitHub Actions проверяет Ruff на файлах Linux-клона, ми�
 При переходе со старого `POSTGRES_VOLUME_PATH` новый том будет пустым. Для переноса останови запись и до обновления выполни:
 ```bash
 docker compose exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/receipts.dump'
-docker compose cp postgres:/tmp/receipts.dump ./receipts.dump
+docker compose cp postgres:/tmp/receipts.dump ../receipts.dump
 ```
 После обновления запусти только `postgres`, восстанови данные и продолжи обычный запуск:
 ```bash
 docker compose up -d --wait postgres
-docker compose cp ./receipts.dump postgres:/tmp/receipts.dump
+docker compose cp ../receipts.dump postgres:/tmp/receipts.dump
 docker compose exec postgres sh -c 'pg_restore --exit-on-error --single-transaction --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" /tmp/receipts.dump'
 ```
 

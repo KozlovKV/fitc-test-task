@@ -15,8 +15,8 @@ async function showHistory(url, push, focusId) {
     if (!next) throw new Error('Missing receipt history');
     document.getElementById('receipt-history').replaceWith(next);
     if (push) history.pushState(null, '', url);
-    document.getElementById(focusId || 'history-title').focus({ preventScroll: true });
-  } catch (error) {
+    document.getElementById(focusId || 'history-title').focus({ preventScroll: Boolean(focusId) });
+  } catch {
     if (!controller.signal.aborted) location.assign(url);
   }
 }
