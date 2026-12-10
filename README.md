@@ -94,6 +94,8 @@ docker compose exec postgres sh -c 'pg_restore --exit-on-error --single-transact
 
 Сайт доступен по адресу [`http://localhost:8000/`](http://localhost:8000/)
 
+Gunicorn использует один воркер `gthread` с двумя потоками. Пока одно соединение ждёт HTTP-запрос, сервер может обслужить другое. В прежнем режиме `sync` воркер достиг таймаута во время чтения сокета, ещё до передачи запроса Django. Сообщение Gunicorn `Perhaps out of memory?` в этом случае сопровождает завершение воркера сигналом `SIGKILL`.
+
 ### Админка
 Админка доступна по адресу [`http://localhost:8000/admin/`](http://localhost:8000/admin/)
 

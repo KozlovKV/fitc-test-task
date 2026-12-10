@@ -31,4 +31,4 @@ COPY --from=styles /app/receipts/static/receipts/app.css receipts/static/receipt
 RUN useradd --system --create-home app && mkdir -p staticfiles && chown app staticfiles
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "python manage.py collectstatic --noinput && exec gunicorn root.wsgi:application --bind 0.0.0.0:8000 --access-logfile -"]
+CMD ["sh", "-c", "python manage.py collectstatic --noinput && exec gunicorn root.wsgi:application --bind 0.0.0.0:8000 --worker-class gthread --threads 2 --access-logfile -"]
