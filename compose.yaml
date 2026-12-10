@@ -47,7 +47,7 @@ services:
     ports:
       - "${WEB_PORT:-8000}:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=2).close()"]
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/static/admin/css/base.css', timeout=2).close()"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -55,10 +55,8 @@ services:
   postgres:
     image: postgres:17.0-alpine
     env_file: ./.env
-    ports:
-      - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
-      - fitc-lucky-receipt-pgdata-volume:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
       interval: 3s
@@ -70,10 +68,5 @@ services:
       - fitc-lucky-receipt-network
 
 volumes:
-  fitc-lucky-receipt-pgdata-volume:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: $POSTGRES_VOLUME_PATH
+  pgdata:
 

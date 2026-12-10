@@ -23,6 +23,8 @@
 `GET /api/receipts/?page=1` — чеки текущего пользователя, по 10 на странице. Вход по сессии Django. Контракт OpenAPI 3.1 — `/openapi.json`.
 
 ## Разработка
+Для локального Django опубликуй порт БД: `docker compose -f compose.yaml -f compose.dev.yaml up -d postgres`. Порт доступен на `127.0.0.1`, его можно изменить в `DJANGO_POSTGRES_PORT`.
+
 Стили: `npm ci`, затем `npm run css:watch`. Разовая сборка: `npm run css:build`.
 
 Установить зависимости:
@@ -65,15 +67,26 @@ docker compose run --rm tests ruff check .
 docker compose run --rm tests ruff format --check .
 ```
 
-GitHub Actions запускает Ruff и Django-тесты на PostgreSQL при push и pull request, проверяет наличие миграций для изменений моделей.
+GitHub Actions проверяет Ruff на файлах Linux-клона, миграции и тесты на PostgreSQL. Отдельная проверка собирает production-образ и запрашивает страницу входа и собранный CSS.
 
 ## Запуск
 1. Скопировать `.env.example` в `.env`
    1. Сгенерировать надёжные ключи для `DJANGO_SECRET_KEY` (от 32 символов) и `POSTGRES_PASSWORD` можно через `python -c "import secrets; print(secrets.token_hex(32))"` либо `openssl rand --base64 32`
-2. Создать каталог для данных PostgreSQL, указать абсолютный путь в `POSTGRES_VOLUME_PATH`
-3. Укажи период акции по Москве в формате `YYYY-MM-DDTHH:MM`
-4. Добавить свой домен (если есть) в `DJANGO_ALLOWED_HOSTS`
-5. Выполнить `docker compose up --build -d` - compose дождётся миграций, соберёт статику и запустит Gunicorn с `DEBUG=False`.
+2. Указать период акции по Москве в формате `YYYY-MM-DDTHH:MM`
+3. Для своего домена указать `DJANGO_ALLOWED_HOSTS`. При локальном запуске переменная опциональна
+4. Выполнить `docker compose up --build -d`. Compose создаст том PostgreSQL, дождётся миграций, соберёт статику и запустит Gunicorn с `DEBUG=False`.
+
+При переходе со старого `POSTGRES_VOLUME_PATH` новый том будет пустым. Для переноса останови запись и до обновления выполни:
+```bash
+docker compose exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/receipts.dump'
+docker compose cp postgres:/tmp/receipts.dump ./receipts.dump
+```
+После обновления запусти только `postgres`, восстанови данные и продолжи обычный запуск:
+```bash
+docker compose up -d --wait postgres
+docker compose cp ./receipts.dump postgres:/tmp/receipts.dump
+docker compose exec postgres sh -c 'pg_restore --exit-on-error --single-transaction --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB" /tmp/receipts.dump'
+```
 
 Сайт доступен по адресу [`http://localhost:8000/`](http://localhost:8000/)
 

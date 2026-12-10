@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [lint, tests]
+        check: [lint, tests, web]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -20,18 +20,16 @@ jobs:
       - name: Prepare disposable environment
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/receipt-pg"
-          sed -e "s|^POSTGRES_VOLUME_PATH=.*|POSTGRES_VOLUME_PATH=$RUNNER_TEMP/receipt-pg|" \
-              -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
+          sed -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
               -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$(openssl rand -hex 32)|" \
               .env.example > .env
-          docker compose build tests
 
       - name: Lint and formatting
         if: matrix.check == 'lint'
         run: |
-          docker compose run --rm --no-deps tests ruff check .
-          docker compose run --rm --no-deps tests ruff format --check .
+          docker compose build tests
+          docker compose run --rm --no-deps -v "$PWD:/app:ro" tests ruff check --no-cache .
+          docker compose run --rm --no-deps -v "$PWD:/app:ro" tests ruff format --no-cache --check .
 
       - name: Database migrations and Django tests
         if: matrix.check == 'tests'
@@ -39,3 +37,18 @@ jobs:
           docker compose run --rm tests python manage.py makemigrations --check --dry-run
           docker compose run --rm tests python manage.py check
           docker compose run --rm tests
+
+      - name: Production login and stylesheet
+        if: matrix.check == 'web'
+        run: |
+          docker compose up --build -d --wait --wait-timeout 120 web
+          curl -fsS http://localhost:8000/accounts/login/ -o login.html
+          grep -q 'name="password"' login.html
+          css=$(docker compose exec -T web python manage.py shell -v 0 -c "from django.conf import settings; from django.contrib.staticfiles.storage import staticfiles_storage; assert not settings.DEBUG; print(staticfiles_storage.url('receipts/app.css'))")
+          mime=$(curl -fsS -o app.css -w '%{content_type}' "http://localhost:8000$css")
+          [[ "$mime" == text/css* ]]
+          test -s app.css
+
+      - name: Show startup logs on failure
+        if: failure() && matrix.check == 'web'
+        run: docker compose logs web migrate
