@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
+from django.db.models import TextChoices
 from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime
 
 from .models import Receipt, ReceiptStatus
@@ -106,8 +107,25 @@ def register_receipt(owner, data: ReceiptInput) -> ReceiptInfo:
     return ReceiptInfo.model_validate(receipt)
 
 
-def list_receipts(owner, number) -> ReceiptPage:
-    paginator = Paginator(Receipt.objects.filter(owner=owner), 10)
+class SortColumn(TextChoices):
+    PURCHASE = 'purchased_at', 'Дата покупки'
+    STATUS = 'status', 'Статус'
+    AMOUNT = 'amount', 'Сумма чека'
+    REGISTRATION = 'registered_at', 'Дата регистрации'
+
+
+def list_receipts(
+    owner,
+    number,
+    *,
+    column: SortColumn = SortColumn.REGISTRATION,
+    descending: bool = True,
+) -> ReceiptPage:
+    prefix = '-' if descending else ''
+    receipts = Receipt.objects.filter(owner=owner).order_by(
+        f'{prefix}{column.value}', f'{prefix}pk'
+    )
+    paginator = Paginator(receipts, 10)
     page = paginator.page(number)
     return ReceiptPage(
         count=paginator.count,

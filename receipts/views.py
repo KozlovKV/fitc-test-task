@@ -7,7 +7,13 @@ from django.http import Http404, JsonResponse
 from django.views.generic import TemplateView
 from pydantic import ValidationError
 
-from .services import ReceiptError, ReceiptInput, list_receipts, register_receipt
+from .services import (
+    ReceiptError,
+    ReceiptInput,
+    SortColumn,
+    list_receipts,
+    register_receipt,
+)
 
 
 class ReceiptListView(LoginRequiredMixin, TemplateView):
@@ -15,13 +21,29 @@ class ReceiptListView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        params = self.request.GET
+        try:
+            column = SortColumn(params.get('sort', SortColumn.REGISTRATION))
+        except ValueError as exc:
+            raise Http404('Неизвестная колонка') from exc
+        direction = params.get('direction', 'desc')
+        if direction not in ('asc', 'desc'):
+            raise Http404('Неизвестное направление сортировки')
         try:
             context['page'] = list_receipts(
-                self.request.user, self.request.GET.get('page', 1)
+                self.request.user,
+                params.get('page', 1),
+                column=column,
+                descending=direction == 'desc',
             )
         except InvalidPage as exc:
             raise Http404('Страница не найдена') from exc
-        return context
+        return {
+            **context,
+            'columns': list(SortColumn),
+            'sort': column,
+            'direction': direction,
+        }
 
 
 class ReceiptCreateView(LoginRequiredMixin, TemplateView):

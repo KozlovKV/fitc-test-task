@@ -3,47 +3,40 @@
   История чеков
 {% endblock %}
 {% block content %}
-  <section class="panel">
+  <section id="receipt-history" class="panel" aria-labelledby="history-title">
     <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 class="title">История чеков</h1>
+      <h1 class="title" id="history-title" tabindex="-1">История чеков</h1>
       <span class="rounded-lg bg-slate-50 px-3 py-2 text-sm">
         Чеков внесено:
         <strong class="text-accent">{{ page.count|default:0 }}</strong>
       </span>
     </header>
     {% if page.results %}
-      <div class="hidden rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:grid md:grid-cols-5 md:gap-4">
-        <span>Дата покупки</span>
-        <span>Статус</span>
-        <span>Сумма чека</span>
-        <span>Дата регистрации</span>
-        <span>Информация</span>
-      </div>
+      <table class="receipt-table">
+        <caption class="sr-only">Чеки участника</caption>
+        <thead><tr>
+          {% for column in columns %}
+            <th scope="col"{% if column == sort %} aria-sort="{% if direction == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}>
+              <a data-history-link id="sort-{{ column.value }}" href="?sort={{ column.value }}&amp;direction={% if column == sort and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                {{ column.label }}
+                <span aria-hidden="true">{% if column != sort %}↕{% elif direction == 'asc' %}↑{% else %}↓{% endif %}</span>
+              </a>
+            </th>
+          {% endfor %}
+          <th scope="col" class="hidden md:table-cell">Информация</th>
+        </tr></thead>
+        <tbody>
       {% for receipt in page.results %}
-        <dl class="receipt-row">
-          <div>
-            <dt>Дата покупки</dt>
-            <dd>{{ receipt.local_purchase }}</dd>
-          </div>
-          <div>
-            <dt>Статус</dt>
-            <dd>
+        <tr>
+          <td data-label="Дата покупки">{{ receipt.local_purchase }}</td>
+          <td data-label="Статус">
               <span class="badge {{ receipt.status }}">
                 {{ receipt.status_label }}
               </span>
-            </dd>
-          </div>
-          <div>
-            <dt>Сумма чека</dt>
-            <dd>{{ receipt.amount|floatformat:2 }} ₽</dd>
-          </div>
-          <div>
-            <dt>Дата регистрации (МСК)</dt>
-            <dd>{{ receipt.registered_msk }} МСК</dd>
-          </div>
-          <div>
-            <dt>Информация</dt>
-            <dd>
+          </td>
+          <td data-label="Сумма чека">{{ receipt.amount|floatformat:2 }} ₽</td>
+          <td data-label="Дата регистрации">{{ receipt.registered_msk }} МСК</td>
+          <td data-label="Информация">
               {% if receipt.status == 'rejected' %}
                 {{ receipt.rejection_reason }}
               {% elif receipt.status == 'won' %}
@@ -53,17 +46,18 @@
               {% else %}
                 Чек принят
               {% endif %}
-            </dd>
-          </div>
-        </dl>
+          </td>
+        </tr>
       {% endfor %}
+        </tbody>
+      </table>
       <nav aria-label="Страницы" class="my-5 flex justify-center items-center gap-4 text-sm">
         {% if page.previous %}
-          <a href="?page={{ page.previous }}">← Назад</a>
+          <a data-history-link href="{% querystring page=page.previous %}">← Назад</a>
         {% endif %}
         <span>{{ page.number }} / {{ page.pages }}</span>
         {% if page.next %}
-          <a href="?page={{ page.next }}">Далее →</a>
+          <a data-history-link href="{% querystring page=page.next %}">Далее →</a>
         {% endif %}
       </nav>
       <div class="flex justify-end">
@@ -86,4 +80,8 @@
       </div>
     {% endif %}
   </section>
+{% endblock %}
+{% block scripts %}
+  {% load static %}
+  <script defer src="{% static 'receipts/history.js' %}"></script>
 {% endblock %}

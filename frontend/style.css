@@ -70,13 +70,22 @@
   .badge.won { 
     @apply bg-accent text-white; 
   }
-  .receipt-row { 
-    @apply grid gap-2 p-4 even:bg-slate-50 rounded-xl md:grid-cols-5 md:items-center md:gap-4; overflow-wrap:anywhere; 
+  .receipt-table {
+    @apply w-full table-fixed text-left text-sm;
   }
-  .receipt-row dt { 
-    @apply text-xs text-slate-500 md:sr-only; 
+  .receipt-table thead tr {
+    @apply flex flex-wrap gap-3 rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:table-row;
   }
-  .receipt-row dd { 
-    @apply text-sm; 
+  .receipt-table th {
+    @apply font-medium md:p-4;
+  }
+  .receipt-table tbody tr {
+    @apply grid gap-2 rounded-xl p-4 even:bg-slate-50 md:table-row;
+  }
+  .receipt-table td {
+    @apply wrap-anywhere md:p-4;
+  }
+  .receipt-table td::before {
+    @apply block text-xs text-slate-500 content-[attr(data-label)] md:hidden;
   }
 }
