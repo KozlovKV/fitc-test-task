@@ -10,11 +10,15 @@
   --color-on-accent: white;
   --color-focus: #8781f5;
   --color-pending: var(--color-amber-800);
-  --color-pending-soft: var(--color-amber-100);
+  --color-pending-soft: #fff7e2;
+  --color-pending-icon: #efb710;
   --color-success: var(--color-green-800);
-  --color-success-soft: var(--color-green-100);
+  --color-success-soft: #e6f8e6;
+  --color-success-icon: #31c925;
   --color-danger: var(--color-red-700);
-  --color-danger-soft: var(--color-red-100);
+  --color-danger-soft: #ffe9e9;
+  --color-danger-icon: #f74b4b;
+  --color-receipt-icon: #747e99;
 }
 @layer base {
   body {
@@ -67,19 +71,37 @@
     @apply block text-danger text-sm mt-1;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-full border py-1 pr-3 pl-1.5 text-sm;
+  }
+  .badge .icon {
+    @apply size-5;
   }
   .badge.pending {
-    @apply bg-pending-soft text-pending;
+    @apply border-pending-icon/25 bg-pending-soft text-pending;
+  }
+  .badge.pending .icon {
+    @apply text-pending-icon;
   }
   .badge.accepted {
-    @apply bg-success-soft text-success;
+    @apply border-success-icon/20 bg-success-soft text-success;
+  }
+  .badge.accepted .icon {
+    @apply text-success-icon;
   }
   .badge.rejected {
-    @apply bg-danger-soft text-danger;
+    @apply border-danger-icon/20 bg-danger-soft text-danger;
+  }
+  .badge.rejected .icon {
+    @apply text-danger-icon;
   }
   .badge.won {
-    @apply bg-accent text-on-accent;
+    @apply border-accent bg-accent text-on-accent;
+  }
+  .receipt-value {
+    @apply flex items-center gap-2;
+  }
+  .receipt-value .icon {
+    @apply size-5 text-receipt-icon;
   }
   .receipt-table {
     @apply block w-full table-fixed md:table text-left text-sm;
@@ -91,16 +113,22 @@
     @apply block md:table-row-group;
   }
   .receipt-table thead tr {
-    @apply flex flex-wrap gap-3 rounded-xl bg-slate-100 p-4 text-xs text-slate-600 md:table-row;
+    @apply flex flex-wrap gap-3 rounded-xl bg-slate-100 p-4 text-sm text-slate-700 md:table-row;
   }
   .receipt-table th {
-    @apply font-medium md:p-4;
+    @apply font-medium md:px-2 md:py-4 lg:px-4;
+  }
+  .receipt-table th a {
+    @apply inline-flex items-center gap-2 hover:text-accent;
+  }
+  .receipt-table th:not([aria-sort]) .icon {
+    @apply text-receipt-icon;
   }
   .receipt-table tbody tr {
     @apply grid gap-2 rounded-xl p-4 even:bg-slate-50 md:table-row;
   }
   .receipt-table td {
-    @apply wrap-anywhere md:p-4;
+    @apply wrap-anywhere md:px-2 md:py-5 lg:px-4;
   }
   .receipt-table td::before {
     @apply block text-xs text-slate-500 content-[attr(data-label)] md:hidden;

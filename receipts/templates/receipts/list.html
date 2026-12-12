@@ -14,41 +14,64 @@
     {% if page.results %}
       <table class="receipt-table">
         <caption class="sr-only">Чеки участника</caption>
-        <thead><tr>
-          {% for column in columns %}
-            <th scope="col"{% if column == sort %} aria-sort="{% if direction == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}>
-              <a data-history-link id="sort-{{ column.value }}" href="?sort={{ column.value }}&amp;direction={% if column == sort and direction == 'asc' %}desc{% else %}asc{% endif %}">
-                {{ column.label }}
-                <span aria-hidden="true">{% if column != sort %}↕{% elif direction == 'asc' %}↑{% else %}↓{% endif %}</span>
-              </a>
-            </th>
-          {% endfor %}
-          <th scope="col" class="hidden md:table-cell">Информация</th>
-        </tr></thead>
+        <thead>
+          <tr>
+            {% for column in columns %}
+              <th scope="col"{% if column == sort %} aria-sort="{% if direction == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}>
+                <a data-history-link id="sort-{{ column.value }}" href="?sort={{ column.value }}&amp;direction={% if column == sort and direction == 'asc' %}desc{% else %}asc{% endif %}">
+                  {{ column.label }}
+                  <svg class="icon size-5" aria-hidden="true">
+                    <use href="#icon-sort-{% if column == sort %}{{ direction }}{% else %}desc{% endif %}"/>
+                  </svg>
+                </a>
+              </th>
+            {% endfor %}
+            <th scope="col" class="hidden md:table-cell">Информация</th>
+          </tr>
+        </thead>
         <tbody>
-      {% for receipt in page.results %}
-        <tr>
-          <td data-label="Дата покупки">{{ receipt.local_purchase }}</td>
-          <td data-label="Статус">
-              <span class="badge {{ receipt.status }}">
-                {{ receipt.status_label }}
-              </span>
-          </td>
-          <td data-label="Сумма чека">{{ receipt.amount|floatformat:2 }} ₽</td>
-          <td data-label="Дата регистрации">{{ receipt.registered_msk }} МСК</td>
-          <td data-label="Информация">
-              {% if receipt.status == 'rejected' %}
-                {{ receipt.rejection_reason }}
-              {% elif receipt.status == 'won' %}
-                Поздравляем, ваш чек выиграл!
-              {% elif receipt.status == 'pending' %}
-                Чек на проверке
-              {% else %}
-                Чек принят
-              {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
+          {% for receipt in page.results %}
+            <tr>
+              <td data-label="Дата покупки">
+                <span class="receipt-value">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>
+                  {{ receipt.local_purchase }}
+                </span>
+              </td>
+              <td data-label="Статус">
+                <span class="badge {{ receipt.status }}">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-{{ receipt.status }}"/></svg>
+                  {{ receipt.status_label }}
+                </span>
+              </td>
+              <td data-label="Сумма чека">
+                <span class="receipt-value">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-money"/></svg>
+                  {{ receipt.amount|floatformat:2 }} ₽
+                </span>
+              </td>
+              <td data-label="Дата регистрации">
+                <span class="receipt-value">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>
+                  {{ receipt.registered_msk }} МСК
+                </span>
+              </td>
+              <td data-label="Информация">
+                <span class="receipt-value">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>
+                  {% if receipt.status == 'rejected' %}
+                    {{ receipt.rejection_reason }}
+                  {% elif receipt.status == 'won' %}
+                    Поздравляем, ваш чек выиграл!
+                  {% elif receipt.status == 'pending' %}
+                    Чек на проверке
+                  {% else %}
+                    Чек принят
+                  {% endif %}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
         </tbody>
       </table>
       <nav aria-label="Страницы" class="my-5 flex justify-center items-center gap-4 text-sm">
