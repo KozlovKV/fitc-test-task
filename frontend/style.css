@@ -33,6 +33,15 @@
   }
 }
 @layer components {
+  .icon {
+    @apply size-4 shrink-0 fill-none stroke-current;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .menu-item {
+    @apply inline-flex items-center gap-1 rounded-lg px-2 py-2 text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200 sm:px-3;
+  }
   .panel {
     @apply rounded-3xl bg-white p-5 sm:p-8;
   }

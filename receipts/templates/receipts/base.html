@@ -12,27 +12,48 @@
     <link rel="stylesheet" href="{% static 'receipts/app.css' %}">
   </head>
   <body>
-    <header class="flex flex-wrap items-center justify-between gap-4 bg-white px-5 py-4 md:px-12">
-      <a class="inline-flex items-center gap-2 font-bold tracking-tight" href="{% url 'receipts:list' %}">
-        <span class="grid size-9 place-items-center rounded-lg bg-accent text-on-accent" aria-hidden="true">Ч</span>
-        Чек на удачу
-      </a>
-      <nav aria-label="Основное меню" class="flex flex-wrap items-center gap-3 text-sm">
-        <span aria-disabled="true" class="text-slate-500">На сайт</span>
-        <a class="rounded-lg bg-slate-100 px-3 py-2" href="{% url 'receipts:list' %}">Личный кабинет</a>
-        <span aria-disabled="true" class="text-slate-500">Правила</span>
-        <span aria-disabled="true" class="text-slate-500">Профиль</span>
+    {% include 'receipts/icons.html' %}
+    <header class="grid items-center gap-3 bg-white px-3 py-4 text-sm sm:grid-cols-2 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
+      <div class="flex items-center gap-3">
+        <a class="inline-flex items-center gap-2 text-base font-bold tracking-tight" href="{% url 'receipts:list' %}">
+          <span class="grid size-9 place-items-center rounded-lg bg-accent text-on-accent" aria-hidden="true">Ч</span>
+          Чек на удачу
+        </a>
+        <button type="button" class="menu-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>
+          На сайт
+        </button>
+      </div>
+      <nav aria-label="Основное меню" class="flex flex-wrap items-center justify-center gap-1 sm:order-last sm:col-span-2 lg:order-none lg:col-auto">
+        <button type="button" class="menu-item bg-slate-100" aria-current="true">
+          <svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>
+          Личный кабинет
+        </button>
+        <button type="button" class="menu-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-rules"/></svg>
+          Правила
+        </button>
+        <button type="button" class="menu-item">
+          <svg class="icon" aria-hidden="true"><use href="#icon-profile"/></svg>
+          Профиль
+        </button>
       </nav>
-      <div class="flex items-center gap-3 text-sm">
+      <div class="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
         {% if user.is_staff %}
           {% if perms.receipts.view_receipt or perms.receipts.change_receipt %}
             <a class="text-accent" href="{% url 'admin:receipts_receipt_changelist' %}">Модерация</a>
           {% endif %}
         {% endif %}
-        <span role="img" aria-label="Уведомления" aria-disabled="true">🔔</span>
-        <strong class="break-all">
-          {{ user.get_full_name|default:user.username }}
-        </strong>
+        <button type="button" class="menu-item" aria-label="Уведомления">
+          <svg class="icon size-5" aria-hidden="true"><use href="#icon-bell"/></svg>
+        </button>
+        {% with name=user.get_full_name|default:user.username %}
+          <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft font-semibold text-accent">{{ name|first|upper }}</span>
+          <div class="min-w-0">
+            <strong class="block truncate font-semibold" title="{{ name }}">{{ name }}</strong>
+            {% if user.email %}<span class="block truncate text-xs text-slate-500" title="{{ user.email }}">{{ user.email }}</span>{% endif %}
+          </div>
+        {% endwith %}
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button class="text-accent">Выйти</button>
